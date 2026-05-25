@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Блог ютубера | Nexus Visuals</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0a0712;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #edeef2;
+      line-height: 1.5;
+    }
+
+    /* тёмная фиолетовая палитра */
+    :root {
+      --bg-deep: #0b0815;
+      --bg-card: #15102a;
+      --bg-elevated: #1e1738;
+      --primary: #b87cff;
+      --primary-glow: #9b51e0;
+      --primary-soft: #c197ff;
+      --accent: #b469ff;
+      --text-main: #f0ebff;
+      --text-muted: #b9b0d4;
+      --border-light: #2a2348;
+      --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.5);
+      --shadow-glow: 0 0 12px rgba(184, 124, 255, 0.3);
+    }
+
+    /* общие стили */
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* хедер с логотипом и навигацией */
+    .site-header {
+      background-color: rgba(11, 8, 21, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 16px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-svg {
+      width: 40px;
+      height: 40px;
+      filter: drop-shadow(0 0 4px var(--primary));
+    }
+
+    .logo-text {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #e0c3ff, var(--primary));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    /* кнопки авторизации (добавлены) */
+    .auth-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-login {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--primary-soft);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-login:hover {
+      background: rgba(184, 124, 255, 0.15);
+      transform: scale(1.02);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .username {
+
+    }
+
+    .btn-register {
+      background: linear-gradient(105deg, var(--primary), #9b51e0);
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #0b0710;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-register:hover {
+      transform: scale(1.02);
+      box-shadow: var(--shadow-glow);
+    }
+
+    /* Модальное окно (простая заглушка, вы можете подключить свою логику) */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(5, 3, 12, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: visibility 0.2s, opacity 0.2s;
+    }
+
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 48px;
+      max-width: 420px;
+      width: 90%;
+      padding: 32px 28px 40px;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 30px 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+      text-align: center;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .modal-container h3 {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+      color: var(--primary);
+    }
+
+    .modal-container p {
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .mock-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .mock-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-light);
+      padding: 10px 24px;
+      border-radius: 40px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .mock-btn:hover {
+      background: var(--primary);
+      color: #0b0710;
+    }
+
+    /* остальные стили (hero, карточки и т.д. — без изменений) */
+    .hero {
+      padding: 64px 0 56px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .hero-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .hero-content {
+      flex: 1.2;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(184, 124, 255, 0.12);
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--primary-soft);
+      margin-bottom: 24px;
+      border: 0.5px solid var(--primary);
+    }
+
+    .hero-title {
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .highlight {
+      color: var(--primary);
+      text-shadow: 0 0 6px rgba(184,124,255,0.3);
+    }
+
+    .hero-desc {
+      font-size: 1.18rem;
+      color: var(--text-muted);
+      max-width: 550px;
+      margin-bottom: 32px;
+    }
+
+    .cta-group {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0b0710;
+      padding: 12px 32px;
+      border-radius: 40px;
+      font-weight: 700;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover {
+      background: #c08cff;
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary);
+      padding: 12px 32px;
+      border-radius: 40px;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: rgba(184, 124, 255, 0.1);
+      border-color: var(--primary-soft);
+    }
+
+    .hero-stats {
+      flex: 0.8;
+      background: var(--bg-card);
+      backdrop-filter: blur(4px);
+      border-radius: 36px;
+      padding: 28px 28px;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-svg {
+      width: 48px;
+      height: 48px;
+      color: var(--primary);
+    }
+
+    .stat-info h4 {
+      font-size: 1.9rem;
+      font-weight: 800;
+    }
+
+    .stat-info p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin: 56px 0 28px 0;
+    }
+
+    .section-header h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .section-link {
+      color: var(--primary-soft);
+      font-weight: 500;
+    }
+
+    .blog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .blog-card {
+      background: var(--bg-card);
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      transition: all 0.25s ease;
+    }
+
+    .blog-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--primary);
+      box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(184,124,255,0.2);
+    }
+
+    .card-svg-thumb {
+      background: linear-gradient(145deg, #201b3a, #130e28);
+      padding: 32px 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .video-icon-svg {
+      width: 70px;
+      height: 70px;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    }
+
+    .card-content {
+      padding: 24px;
+    }
+
+    .card-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--primary-soft);
+      margin-bottom: 12px;
+    }
+
+    .card-content h3 {
+      font-size: 1.45rem;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .card-content p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+    }
+
+    .read-more {
+      color: var(--primary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 28px;
+      margin: 32px 0 56px;
+    }
+
+    .article-card {
+      background: var(--bg-elevated);
+      padding: 24px;
+      border-radius: 24px;
+      border-left: 4px solid var(--primary);
+      transition: 0.2s;
+    }
+
+    .article-card:hover {
+      background: #221c3c;
+    }
+
+    .article-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 12px 0 8px;
+    }
+
+    .newsletter {
+      background: linear-gradient(120deg, #15102a, #0e0b1c);
+      border-radius: 48px;
+      padding: 48px 36px;
+      margin: 56px 0 56px;
+      border: 1px solid var(--border-light);
+      text-align: center;
+    }
+
+    .newsletter h3 {
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+
+    .newsletter p {
+      color: var(--text-muted);
+      max-width: 500px;
+      margin: 0 auto 28px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .form-group input {
+      background: #0c0920;
+      border: 1px solid var(--border-light);
+      padding: 14px 20px;
+      border-radius: 60px;
+      width: 280px;
+      color: white;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .form-group button {
+      background: var(--primary);
+      border: none;
+      padding: 14px 28px;
+      border-radius: 60px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #0c0718;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-light);
+      padding: 48px 0 32px;
+      margin-top: 40px;
+    }
+
+    .footer-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .footer-col .logo-text {
+      font-size: 1.5rem;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .social-icons a svg {
+      transition: 0.2s;
+    }
+
+    .social-icons a:hover svg {
+      fill: var(--primary);
+      transform: scale(1.1);
+    }
+
+    .footer-copyright {
+      text-align: center;
+      margin-top: 48px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 780px) {
+      .hero-title {
+        font-size: 2.4rem;
+      }
+      .header-inner {
+        flex-direction: column;
+      }
+      .hero-grid {
+        flex-direction: column;
+      }
+      .hero-stats {
+        width: 100%;
+      }
+      .auth-buttons {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <div class="logo-area">
+      <svg class="logo-svg" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="48" height="48" rx="12" fill="#b87cff" fill-opacity="0.18"/>
+        <path d="M30 22L22 17V27L30 22Z" fill="#B87CFF" stroke="#C197FF" stroke-width="1.2"/>
+        <circle cx="24" cy="24" r="10" stroke="#C197FF" stroke-width="1.5" stroke-dasharray="2 2"/>
+        <path d="M33 18L37 20L37 28L33 30" stroke="#B87CFF" stroke-width="1.5" fill="none"/>
+        <path d="M15 30L11 28L11 20L15 18" stroke="#B87CFF" stroke-width="1.5" fill="none"/>
+      </svg>
+      <span class="logo-text">NEXUS VISUALS</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#">Главная</a>
+      <a href="#">Видео</a>
+      <a href="#">Блог</a>
+      <a href="#">Подкаст</a>
+    </nav>
+    
+    <!-- НОВЫЕ КНОПКИ: Войти и Регистрация (просто кнопки, готовые для подключения вашей логики) -->
+    <div class="auth-buttons">
+      <% if(!user) { %>
+        <a href="/login" class="btn-login" id="loginButton">
+        
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="8" r="4" stroke="#C197FF" stroke-width="1.5"/>
+          <path d="M5 20v-2a7 7 0 0 1 14 0v2" stroke="#C197FF" stroke-width="1.5"/>
+        </svg>
+        Войти
+        
+      </a>
+      <a href="/registration" class="btn-register" id="registerButton">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 5V19M5 12H19" stroke="#0b0710" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        Регистрация
+      </a>
+      <% } else { %>
+        <p class="username"><%= user.username %></p>
+        <a href="/logout" class="btn-register" id="registerButton">
+        Выйти
+        </a>
+      <% } %>
+      
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <!-- hero -->
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="display:inline; margin-right:6px;" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 3L19 12L5 21V3Z" fill="#B87CFF" stroke="#B87CFF"/>
+            </svg>
+            НОВЫЙ ВЫПУСК
+          </div>
+          <h1 class="hero-title">Код, креатив <span class="highlight">и технологии</span> на тёмной стороне</h1>
+          <p class="hero-desc">Исследую границы веб-дизайна, motion-графику и жизнь создателя контента. Без масок, без фейков — только реальный опыт.</p>
+          <div class="cta-group">
+            <button class="btn-primary">Смотреть последнее видео</button>
+            <button class="btn-outline">Читать блог</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <svg class="stat-svg" viewBox="0 0 32 32" fill="none">
+              <path d="M8 12L16 6L24 12L16 18L8 12Z" fill="#B87CFF" fill-opacity="0.8"/>
+              <path d="M8 20L16 14L24 20L16 26L8 20Z" fill="#B87CFF" fill-opacity="0.5"/>
+              <path d="M8 16L16 22L24 16" stroke="#C197FF" stroke-width="1.2"/>
+            </svg>
+            <div class="stat-info">
+              <h4>187K</h4>
+              <p>подписчиков</p>
+            </div>
+          </div>
+          <div class="stat-item">
+            <svg class="stat-svg" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="10" stroke="#B87CFF" stroke-width="2"/>
+              <path d="M16 10V16L20 18" stroke="#B87CFF" stroke-width="2"/>
+            </svg>
+            <div class="stat-info">
+              <h4>2.4M</h4>
+              <p>просмотров</p>
+            </div>
+          </div>
+          <div class="stat-item">
+            <svg class="stat-svg" viewBox="0 0 32 32" fill="none">
+              <path d="M10 12H22V20H10V12Z" stroke="#B87CFF" stroke-width="1.8"/>
+              <path d="M6 22H26" stroke="#B87CFF" stroke-width="1.8"/>
+              <circle cx="16" cy="16" r="2" fill="#B87CFF"/>
+            </svg>
+            <div class="stat-info">
+              <h4>48</h4>
+              <p>эксклюзивных статей</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- секция последние видео -->
+    <div class="section-header">
+      <h2>Последние видео</h2>
+      <a href="#" class="section-link">Смотреть всё →</a>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-card">
+        <div class="card-svg-thumb">
+          <svg class="video-icon-svg" viewBox="0 0 80 80" fill="none">
+            <rect x="12" y="24" width="56" height="32" rx="8" fill="#2a2348" stroke="#b87cff" stroke-width="2"/>
+            <path d="M48 40L36 34V46L48 40Z" fill="#B87CFF"/>
+            <circle cx="40" cy="40" r="2" fill="white"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <div class="card-meta">
+            <span>🔮 3 дня назад</span>
+            <span>• 42K просмотров</span>
+          </div>
+          <h3>Как я делаю тёмную тему в интерфейсах</h3>
+          <p>Погружение в фиолетовые оттенки, работа с тенями и светом — создаём атмосферу ночного киберпространства.</p>
+          <a href="#" class="read-more">Смотреть →</a>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="card-svg-thumb">
+          <svg class="video-icon-svg" viewBox="0 0 80 80" fill="none">
+            <rect x="12" y="24" width="56" height="32" rx="8" fill="#2a2348" stroke="#b87cff" stroke-width="2"/>
+            <path d="M48 40L36 34V46L48 40Z" fill="#C197FF"/>
+            <path d="M26 30 L54 30" stroke="#B87CFF" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <div class="card-meta">
+            <span>📹 6 дней назад</span>
+            <span>• 87K просмотров</span>
+          </div>
+          <h3>3 инструмента для моушн-дизайна</h3>
+          <p>After Effects + Figma + Rive — мой пайплайн для создания анимаций без боли. Полный разбор.</p>
+          <a href="#" class="read-more">Смотреть →</a>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="card-svg-thumb">
+          <svg class="video-icon-svg" viewBox="0 0 80 80" fill="none">
+            <rect x="12" y="24" width="56" height="32" rx="8" fill="#2a2348" stroke="#b87cff" stroke-width="2"/>
+            <path d="M33 38L47 38M40 31L40 45" stroke="#b87cff" stroke-width="2"/>
+            <circle cx="40" cy="40" r="6" stroke="#C197FF" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="card-content">
+          <div class="card-meta">
+            <span>✍️ 12 дней назад</span>
+            <span>• 23K просмотров</span>
+          </div>
+          <h3>Почему я отказался от Adobe ради open source</h3>
+          <p>Мой переход на DaVinci, Blender и Krita — плюсы, минусы и где я потерял производительность.</p>
+          <a href="#" class="read-more">Смотреть →</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Блог-посты: текстовые записи -->
+    <div class="section-header">
+      <h2>Заметки из студии</h2>
+      <a href="#" class="section-link">Читать архив →</a>
+    </div>
+    <div class="articles-grid">
+      <article class="article-card">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <path d="M4 4H20V20H4V4Z" stroke="#b87cff" stroke-width="1.5" fill="#1e1738"/>
+          <path d="M8 8H16M8 12H16M8 16H12" stroke="#b87cff" stroke-width="1.5"/>
+        </svg>
+        <h3 class="article-title">Почему фиолетовый стал цветом поколения создателей</h3>
+        <p style="color:#b5a9db;">Разбор психологии цвета в UI, мерче и брендинге современных ютуберов. Спектр ночи и магии.</p>
+        <div style="margin-top: 20px; font-size:0.8rem; color:#7c6bb0;">10 мин чтения</div>
+      </article>
+      <article class="article-card">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" stroke="#b87cff" stroke-width="1.5"/>
+          <path d="M12 8V12L14 14" stroke="#b87cff" stroke-width="1.5"/>
+        </svg>
+        <h3 class="article-title">Идеальная съемка при низком освещении</h3>
+        <p>Настройки камеры, светодиодные панели и лайфхаки, чтобы сохранить атмосферу без шумов.</p>
+        <div style="margin-top: 20px; font-size:0.8rem; color:#7c6bb0;">5 мин чтения</div>
+      </article>
+      <article class="article-card">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <path d="M5 3L19 12L5 21V3Z" fill="#B87CFF" fill-opacity="0.4" stroke="#b87cff"/>
+        </svg>
+        <h3 class="article-title">Гайд по монтажу в стиле «кибер-панк эстетика»</h3>
+        <p>Глитчи, фиолетовый сабвей, неон — мой экшен пресет для Premiere Pro и DaVinci Resolve.</p>
+        <div style="margin-top: 20px; font-size:0.8rem; color:#7c6bb0;">8 мин чтения</div>
+      </article>
+    </div>
+
+    <!-- подписка на рассылку -->
+    <div class="newsletter">
+      <h3>Не пропускай премьеры</h3>
+      <p>Будь в курсе новых видео, статей и секретных материалов. Никакого спама — только фиолетовый контент.</p>
+      <div class="form-group">
+        <input type="email" placeholder="Твой email" id="emailInput">
+        <button id="newsletterBtn">Подписаться на рассылку</button>
+      </div>
+      <div id="subscribeMessage" style="margin-top: 18px; font-size:0.85rem; color:#c197ff;"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="logo-area" style="margin-bottom: 12px;">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+            <path d="M24 10L38 19L24 28L10 19L24 10Z" fill="#b87cff" fill-opacity="0.2" stroke="#b87cff"/>
+            <path d="M24 20L38 29L24 38L10 29L24 20Z" fill="#b87cff" fill-opacity="0.4" stroke="#b87cff"/>
+          </svg>
+          <span class="logo-text">nexus.visuals</span>
+        </div>
+        <p style="color:#b0a4d9; max-width: 260px;">блог о творчестве, веб-экспериментах и видео-продакшн.</p>
+      </div>
+      <div class="footer-col">
+        <h4 style="margin-bottom: 16px;">Ссылки</h4>
+        <p><a href="#" style="color:#c197ff;">YouTube канал</a></p>
+        <p><a href="#" style="color:#c197ff;">Telegram блог</a></p>
+        <p><a href="#" style="color:#c197ff;">Портфолио</a></p>
+      </div>
+      <div class="footer-col">
+        <h4 style="margin-bottom: 16px;">Соцсети</h4>
+        <div class="social-icons">
+          <a href="#" aria-label="YouTube">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="#b9b0d4">
+              <path d="M19.615 6.887c-.223-1.16-.873-2.09-2.022-2.307C15.674 4.25 12 4.25 12 4.25s-3.674 0-5.593.33c-1.15.217-1.8 1.147-2.022 2.307C4.25 7.855 4.25 12 4.25 12s0 4.145.33 5.113c.223 1.16.873 2.045 2.022 2.262 1.92.33 5.593.33 5.593.33s3.674 0 5.593-.33c1.15-.217 1.8-1.102 2.022-2.262.33-.968.33-5.113.33-5.113s0-4.145-.33-5.113zM9.75 15.05V8.95L15.5 12l-5.75 3.05z"/>
+            </svg>
+          </a>
+          <a href="#">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="#b9b0d4">
+              <path d="M22.23 5.924c-.736.326-1.527.546-2.357.645.847-.508 1.498-1.312 1.804-2.27-.793.47-1.672.81-2.607.993-.748-.797-1.815-1.295-2.995-1.295-2.266 0-4.103 1.837-4.103 4.103 0 .322.036.635.106.936-3.41-.172-6.433-1.805-8.456-4.288-.353.606-.555 1.31-.555 2.062 0 1.424.724 2.68 1.825 3.416-.672-.022-1.304-.206-1.857-.513v.052c0 1.987 1.414 3.645 3.29 4.022-.344.094-.707.144-1.08.144-.265 0-.522-.026-.773-.075.523 1.632 2.04 2.82 3.837 2.854-1.405 1.102-3.176 1.758-5.1 1.758-.332 0-.66-.02-.983-.058 1.823 1.168 3.986 1.85 6.31 1.85 7.57 0 11.71-6.27 11.71-11.71 0-.178-.004-.356-.01-.533.804-.58 1.5-1.305 2.05-2.13z"/>
+            </svg>
+          </a>
+          <a href="#">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="#b9b0d4">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.335 3.608 1.31.975.975 1.248 2.242 1.31 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.335 2.633-1.31 3.608-.975.975-2.242 1.248-3.608 1.31-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.335-3.608-1.31-.975-.975-1.248-2.242-1.31-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.335-2.633 1.31-3.608.975-.975 2.242-1.248 3.608-1.31 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.358.062-2.824.334-3.882 1.392-1.06 1.058-1.33 2.524-1.392 3.882-.058 1.28-.072 1.688-.072 4.947s.014 3.667.072 4.947c.062 1.358.334 2.824 1.392 3.882 1.058 1.06 2.524 1.33 3.882 1.392 1.28.058 1.688.072 4.947.072s3.667-.014 4.947-.072c1.358-.062 2.824-.334 3.882-1.392 1.06-1.058 1.33-2.524 1.392-3.882.058-1.28.072-1.688.072-4.947s-.014-3.667-.072-4.947c-.062-1.358-.334-2.824-1.392-3.882-1.058-1.06-2.524-1.33-3.882-1.392-1.28-.058-1.688-.072-4.947-.072zM12 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.162 6.162 6.162 6.162-2.759 6.162-6.162-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.791-4-4s1.791-4 4-4 4 1.791 4 4-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.441s.645 1.441 1.441 1.441 1.441-.645 1.441-1.441-.645-1.441-1.441-1.441z"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      © 2025 Nexus Visuals — тёмный блог ютубера. Все права защищены.
+    </div>
+  </div>
+</footer>
+
+<!-- Модальное окно-заглушка для демонстрации (вы можете заменить его на свою логику авторизации) -->
+<div id="authModal" class="modal-overlay">
+  <div class="modal-container">
+    <button class="modal-close" id="closeModalBtn">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#b9b0d4" stroke-width="2">
+        <path d="M18 6L6 18M6 6L18 18"/>
+      </svg>
+    </button>
+    <h3>Добро пожаловать</h3>
+    <p>Здесь будет форма входа или регистрации.<br>Вы можете подключить свою готовую логику.</p>
+    <div class="mock-buttons">
+      <div class="mock-btn" id="mockLoginBtn">Вход (демо)</div>
+      <div class="mock-btn" id="mockRegBtn">Регистрация (демо)</div>
+    </div>
+  </div>
+</div>
+
+
+</body>
+</html>
